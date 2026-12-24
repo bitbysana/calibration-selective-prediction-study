@@ -1,0 +1,65 @@
+.lab {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.lab-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--well);
+  border-radius: var(--radius-small);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.lab-image:not([src]) {
+  opacity: 0;
+}
+
+.verdict {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.verdict.defer {
+  background: var(--person-soft);
+}
+
+.verdict.defer h2 {
+  color: var(--person);
+}
+
+.verdict p {
+  margin-top: 0.4rem;
+}
+
+.guesses {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+  list-style: none;
+}
+
+.guesses li {
+  display: grid;
+  gap: 0.3rem 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.guesses b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.guesses i {
+  height: 0.5rem;
+  background: linear-gradient(var(--temperature) 0 0) no-repeat var(--well);
+  background-size: calc(var(--share) * 100%) 100%;
+  border-radius: 99rem;
+  grid-column: 1 / -1;
+}

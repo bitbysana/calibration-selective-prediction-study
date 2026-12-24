@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+
+  --page: #f5f5f7;
+  --surface: #ffffff;
+  --well: #ebebef;
+  --ink: #1b1c20;
+  --muted: #5d5f68;
+  --line: #dedee4;
+  --accent: #1b1c20;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6e6eb;
+
+  --wrong: #c8372d;
+  --person: #a3500c;
+  --person-soft: #fbeadb;
+  --glass: rgb(245 245 247 / 0.72);
+
+  --softmax: #257de0;
+  --temperature: #e0632a;
+  --accuracy: #6d707a;
+
+  --radius: 1.25rem;
+  --radius-small: 0.75rem;
+  --shadow: 0 1px 2px rgb(27 28 32 / 0.04), 0 12px 32px rgb(27 28 32 / 0.06);
+
+  --sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111215;
+    --surface: #1b1c20;
+    --well: #282a30;
+    --ink: #f1f1f4;
+    --muted: #a7a9b2;
+    --line: #34363d;
+    --accent: #f1f1f4;
+    --accent-ink: #1b1c20;
+    --accent-soft: #2c2e35;
+
+    --wrong: #f0685c;
+    --person: #f2a765;
+    --person-soft: #3b2917;
+    --accuracy: #a7a9b2;
+    --glass: rgb(17 18 21 / 0.72);
+    --shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+}
