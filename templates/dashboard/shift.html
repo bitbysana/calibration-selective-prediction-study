@@ -1,0 +1,133 @@
+<!-- prettier-ignore -->
+{% extends "base.html" %}
+{% load static ui %}
+
+<!-- prettier-ignore -->
+{% block title %}Under shift{% endblock %}
+
+<!-- prettier-ignore -->
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/charts.css' %}" />
+<link rel="stylesheet" href="{% static 'css/dial.css' %}" />
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block content %}
+<h1>Then the camera goes out of focus</h1>
+<p class="lede">
+  The temperature and the limit for passing images to a person were both set on clean images. Here
+  the same model meets blur and noise.
+</p>
+
+{% if results %}
+{% include "dashboard/partials/run_note.html" with run=results %}
+
+<section class="section">
+  <h2>Calibration error</h2>
+  <p>If the fix carried over, the orange line would stay flat.</p>
+  <div class="split">
+    {% for item in summaries %}
+    <div class="panel">
+      <h3>{{ item.title }}</h3>
+      <div class="chart" data-chart="ece" data-shift="{{ item.key }}" style="margin-top: 1rem"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2>Accuracy falls faster than confidence</h2>
+  <p>The space between a confidence line and the accuracy line is overconfidence.</p>
+  <div class="split">
+    {% for item in summaries %}
+    <div class="panel">
+      <h3>{{ item.title }}</h3>
+      <div class="chart" data-chart="confidence" data-shift="{{ item.key }}" style="margin-top: 1rem"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2>Who gets passed to a person</h2>
+  <p>
+    The limit passes {{ results.defer_rate|percent:0 }} of clean validation images to a person.
+    {% for item in summaries %}At the strongest {{ item.title|lower }}, it passes on {{ item.worst.deferred|percent:0 }} while the model is wrong on {{ item.worst_error|percent:0 }}. {% endfor %}
+  </p>
+  <div class="split">
+    {% for item in summaries %}
+    <div class="panel">
+      <h3>{{ item.title }}</h3>
+      <div class="chart" data-chart="deferred" data-shift="{{ item.key }}" style="margin-top: 1rem"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2>Does it still know what it doesn't know?</h2>
+  <p>
+    The model answers its surest images first. The error rate should start near zero and rise slowly.
+  </p>
+  <div class="panel" style="max-width: 32rem">
+    <label for="severity"><strong>Severity <span id="severity-value"></span></strong></label>
+    <div class="slider" style="margin-top: 0.25rem">
+      <input id="severity" type="range" min="1" max="5" step="1" value="5" />
+      <div class="slider-marks"><span>Mild</span><span>Strong</span></div>
+    </div>
+  </div>
+  <div class="split">
+    {% for item in summaries %}
+    <div class="panel">
+      <h3>{{ item.title }}</h3>
+      <div class="chart" data-chart="risk" data-shift="{{ item.key }}" style="margin-top: 1rem"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2>Every measurement</h2>
+  <p>Severity 0 is the clean test set. ECE and AURC are better when lower.</p>
+  {% for table in tables %}
+  <div class="panel table" {% if not forloop.first %}style="margin-top: 1.25rem"{% endif %}>
+    <h3 style="margin-bottom: 1rem">{{ table.title }}</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th class="number">Accuracy</th>
+          <th class="number">ECE, uncalibrated</th>
+          <th class="number">ECE, scaled</th>
+          <th class="number">Confidence, scaled</th>
+          <th class="number">AURC</th>
+          <th class="number">Accuracy, surest 80%</th>
+          <th class="number">Passed on</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in table.rows %}
+        <tr>
+          <th scope="row">{{ row.severity }}</th>
+          <td class="number">{{ row.accuracy|percent }}</td>
+          <td class="number">{{ row.ece_softmax|percent:2 }}</td>
+          <td class="number">{{ row.ece_temperature|percent:2 }}</td>
+          <td class="number">{{ row.confidence_temperature|percent }}</td>
+          <td class="number">{{ row.aurc|percent:2 }}</td>
+          <td class="number">{{ row.accuracy_at_80|percent }}</td>
+          <td class="number">{{ row.deferred|percent }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</section>
+{{ charts|json_script:"chart-data" }}
+{% else %}
+{% include "dashboard/partials/empty.html" with title="No shift results yet" text="This step blurs the test images and adds noise at five strengths, then measures the model on each." command="python -m pipeline.shift_experiment" %}
+{% endif %}
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block scripts %}{% if results %}<script type="module" src="{% static 'js/shift.js' %}"></script>{% endif %}{% endblock %}

@@ -1,0 +1,58 @@
+<!-- prettier-ignore -->
+{% extends "base.html" %}
+{% load ui %}
+
+<!-- prettier-ignore -->
+{% block title %}Data and limits{% endblock %}
+
+<!-- prettier-ignore -->
+{% block content %}
+<h1>What was done, and what it doesn't show</h1>
+
+<div class="prose" style="margin-top: 2rem">
+  <h2>Data</h2>
+  <p>
+    <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> has 60,000 colour pictures of
+    32 by 32 pixels in ten classes. As in the paper, 45,000 are for training, 5,000 for fitting the
+    temperature and 10,000 for testing.
+  </p>
+
+  <h2>Corruptions</h2>
+  <ul>
+    {% for shift in shifts %}
+    <li><strong>{{ shift.title }}:</strong> {{ shift.values|join:", " }}{% if shift.title == "Blur" %} pixels{% else %} of the brightness range{% endif %}, from mild to strong.</li>
+    {% endfor %}
+  </ul>
+  <p>
+    They follow the idea of CIFAR-10-C but use their own strengths, so results can't be compared with
+    CIFAR-10-C papers.
+  </p>
+
+  {% if training %}
+  <h2>Training, as run</h2>
+  <p>
+    ResNet-{{ training.depth }} with {{ training.params|thousands }} parameters on
+    {{ training.device }}: {{ training.train_images|thousands }} pictures, {{ training.epochs }}
+    epoch{{ training.epochs|pluralize }}, batches of {{ training.batch_size }}, starting at a learning
+    rate of {{ training.lr }} and dividing it by ten halfway and at three quarters.
+  </p>
+  {% endif %}
+
+  <h2>Limits</h2>
+  <ul>
+    <li><strong>A smaller network.</strong> The paper trained ResNet-110, which needs a GPU.</li>
+    <li><strong>One seed.</strong> There are no error bars, so small differences may be chance.</li>
+    <li><strong>Two artificial shifts.</strong> New cameras, new classes and compression are richer than blur and noise.</li>
+    <li><strong>Tiny pictures.</strong> This shows how the method behaves, not how an application would.</li>
+  </ul>
+
+  <h2>References</h2>
+  <ul>
+    <li>Guo et al. (2017). <a href="https://arxiv.org/abs/1706.04599"><em>On Calibration of Modern Neural Networks.</em></a> ICML.</li>
+    <li>He et al. (2016). <a href="https://arxiv.org/abs/1512.03385"><em>Deep Residual Learning for Image Recognition.</em></a> CVPR.</li>
+    <li>Hendrycks and Dietterich (2019). <a href="https://arxiv.org/abs/1903.12261"><em>Benchmarking Neural Network Robustness to Common Corruptions and Perturbations.</em></a> ICLR.</li>
+    <li>Geifman and El-Yaniv (2017). <em>Selective Classification for Deep Neural Networks.</em> NeurIPS.</li>
+    <li>Krizhevsky (2009). <em>Learning Multiple Layers of Features from Tiny Images.</em></li>
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!-- prettier-ignore -->
+{% extends "base.html" %}
+{% load static ui %}
+
+<!-- prettier-ignore -->
+{% block title %}Paper and here{% endblock %}
+
+<!-- prettier-ignore -->
+{% block styles %}<link rel="stylesheet" href="{% static 'css/charts.css' %}" />{% endblock %}
+
+<!-- prettier-ignore -->
+{% block content %}
+<h1>The paper's numbers beside ours</h1>
+<p class="lede">
+  The metric, the data split and the training recipe follow the paper. The network is smaller, so
+  the numbers should differ and the pattern should not.
+</p>
+
+{% if results %}
+{% include "dashboard/partials/run_note.html" with run=results %}
+
+<section class="section">
+  <h2>Before and after temperature scaling</h2>
+  <p>Lower is better everywhere. Paper values come from {{ results.paper.source }}.</p>
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th>Measure</th>
+          <th class="number">Paper, {{ results.paper.model }}</th>
+          <th class="number">Here, {{ results.model }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Test error</th>
+          <td class="number">{{ comparison.error.paper|percent:2 }}</td>
+          <td class="number">{{ comparison.error.ours|percent:2 }}</td>
+        </tr>
+        {% for row in comparison.rows %}
+        <tr>
+          <th scope="row"><i class="key {{ row.method }}"></i>Calibration error (ECE), {{ row.title|lower }}</th>
+          <td class="number">{{ row.ece.paper|percent:2 }}</td>
+          <td class="number">{{ row.ece.ours|percent:2 }}</td>
+        </tr>
+        {% endfor %}
+        {% for row in comparison.rows %}
+        <tr>
+          <th scope="row"><i class="key {{ row.method }}"></i>NLL, {{ row.title|lower }}</th>
+          <td class="number">{{ row.nll.paper|decimal:4 }}</td>
+          <td class="number">{{ row.nll.ours|decimal:4 }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <th scope="row">Fitted temperature</th>
+          <td class="number muted">Not reported</td>
+          <td class="number">{{ results.temperature|decimal:3 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Reliability</h2>
+  <p>
+    Bars should reach the dashed line. Bars that stop short mean the model is right less often than
+    it says.
+  </p>
+  <div class="split">
+    {% for row in comparison.rows %}
+    <div class="panel">
+      <h3>{{ row.title }}</h3>
+      <div class="chart reliability" data-method="{{ row.method }}" style="margin-top: 1rem"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{{ charts|json_script:"chart-data" }}
+
+<div class="section prose">
+  <h2>Why the numbers differ</h2>
+  <ul>
+    <li><strong>Depth.</strong> The paper used {{ results.paper.model }} and reports that deeper networks are worse calibrated.</li>
+    <li><strong>Training time.</strong> This run took {{ results.epochs }} epochs, about a third of the usual recipe. The paper links long training to overconfidence.</li>
+    <li><strong>Chance.</strong> This is one seed and one split, with no error bars.</li>
+  </ul>
+</div>
+{% else %}
+{% include "dashboard/partials/empty.html" with title="No comparison yet" text="Train the network, then measure it. Every number on this page comes from that script." command="python -m pipeline.evaluate" %}
+{% endif %}
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block scripts %}{% if results %}<script type="module" src="{% static 'js/paper.js' %}"></script>{% endif %}{% endblock %}

@@ -1,0 +1,63 @@
+<!-- prettier-ignore -->
+{% extends "base.html" %}
+{% load static ui %}
+
+<!-- prettier-ignore -->
+{% block title %}Lab{% endblock %}
+
+<!-- prettier-ignore -->
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/dial.css' %}" />
+<link rel="stylesheet" href="{% static 'css/lab.css' %}" />
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block content %}
+<h1>Damage a picture, watch the confidence</h1>
+<p class="lede">
+  Pick a corruption and drag. The model should become less sure as the picture gets worse, and
+  hand it to a person before it starts guessing.
+</p>
+
+{% if ready %}
+<form id="lab" class="lab" action="{% url 'lab_image' %}">
+  <div class="panel">
+    <img id="lab-image" class="lab-image" width="32" height="32" alt="" />
+    <p id="lab-truth" class="small muted" style="margin-top: 0.75rem"></p>
+
+    <label for="severity" style="display: block; margin-top: 1.25rem"><strong>Severity <span id="severity-value">0</span></strong></label>
+    <div class="slider" style="margin-top: 0.25rem">
+      <input id="severity" type="range" min="0" max="5" step="1" value="0" />
+      <div class="slider-marks"><span>Clean</span><span>Strong</span></div>
+    </div>
+
+    <div class="actions">
+      <fieldset class="segments">
+        <legend hidden>Corruption</legend>
+        {% for shift in shifts %}
+        <label><input type="radio" name="shift" value="{{ shift.key }}" {% if forloop.first %}checked{% endif %} />{{ shift.title }}</label>
+        {% endfor %}
+      </fieldset>
+      <button class="button quiet" type="submit">Another picture</button>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div id="verdict" class="verdict" aria-live="polite">
+      <h2>Choosing a picture</h2>
+      <p>One moment.</p>
+    </div>
+    <div class="panel">
+      <h3>What it sees</h3>
+      <p>Confidence after temperature scaling. Below {{ limit|percent:0 }}, a person decides.</p>
+      <ul id="guesses" class="guesses"></ul>
+    </div>
+  </div>
+</form>
+{% else %}
+{% include "dashboard/partials/empty.html" with title="The lab needs a model and a limit" text="Train the network and run the shift experiment once, then this page works." command="python -m pipeline.shift_experiment" %}
+{% endif %}
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block scripts %}{% if ready %}<script type="module" src="{% static 'js/lab.js' %}"></script>{% endif %}{% endblock %}

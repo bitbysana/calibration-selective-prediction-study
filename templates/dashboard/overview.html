@@ -1,0 +1,110 @@
+<!-- prettier-ignore -->
+{% extends "base.html" %}
+{% load static ui %}
+
+<!-- prettier-ignore -->
+{% block title %}Overview{% endblock %}
+
+<!-- prettier-ignore -->
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/charts.css' %}" />
+<link rel="stylesheet" href="{% static 'css/dial.css' %}" />
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block content %}
+<h1>Is 90% sure right 90% of the time?</h1>
+<p class="lede">
+  A 2017 paper found that modern networks are too sure of themselves, and that one number fixes it.
+  This study repeats the test, then blurs the images to see if the fix still holds.
+</p>
+
+{% if results %}
+<section id="dial" class="panel dial" aria-label="Turn the temperature">
+  <div>
+    <h3>Temperature</h3>
+    <output data-output="temperature"></output>
+    <div class="slider">
+      <input id="temperature" type="range" min="0" step="1" aria-label="Temperature" />
+      <div class="slider-marks"><span>Surer</span><span>Less sure</span></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Confidence</dt><dd data-output="confidence"></dd></div>
+      <div><dt>Accuracy</dt><dd data-output="accuracy"></dd></div>
+      <div><dt>Calibration error</dt><dd data-output="ece"></dd></div>
+    </dl>
+    <div class="actions">
+      <button class="button quiet" type="button" data-temperature="1">Untouched, 1.00</button>
+      <button class="button quiet" type="button" data-temperature="{{ dial.best }}">Fitted, {{ dial.best|decimal }}</button>
+    </div>
+  </div>
+  <div id="reliability" class="chart"></div>
+</section>
+<p class="small muted" style="margin-top: 1rem">
+  {{ results.model }} on {{ results.test_images|thousands }} CIFAR-10 test images. Turning the dial
+  changes how sure the model sounds, never what it answers. The fitted value was chosen on
+  {{ results.val_images|thousands }} other images.
+</p>
+{% include "dashboard/partials/run_note.html" with run=results %}
+{{ dial|json_script:"dial-data" }}
+
+<section class="section">
+  <h2>The claim, repeated</h2>
+  <p>
+    Temperature scaling cut calibration error {{ comparison.reduction.paper|decimal:1 }} times in the
+    paper and {{ comparison.reduction.ours|decimal:1 }} times here.
+  </p>
+  <dl class="facts" style="margin-top: 1.75rem">
+    {% for row in comparison.rows %}
+    <div>
+      <dt>Calibration error, {{ row.title|lower }}</dt>
+      <dd>{{ row.ece.ours|percent:2 }}<small>{{ row.ece.paper|percent:2 }} in the paper</small></dd>
+    </div>
+    {% endfor %}
+    <div>
+      <dt>Test error</dt>
+      <dd>{{ comparison.error.ours|percent:2 }}<small>{{ comparison.error.paper|percent:2 }} in the paper</small></dd>
+    </div>
+  </dl>
+</section>
+{% endif %}
+
+{% if summaries %}
+<section class="section">
+  <h2>Then the images change</h2>
+  <p>
+    The temperature was fitted on clean images. This is its calibration error on clean images and at
+    the strongest corruption.
+  </p>
+  <dl class="facts" style="margin-top: 1.75rem">
+    {% for item in summaries %}
+    <div>
+      <dt>{{ item.title }}</dt>
+      <dd>{{ item.clean.ece_temperature|percent }} to {{ item.worst.ece_temperature|percent }}<small>Accuracy falls from {{ item.clean.accuracy|percent:0 }} to {{ item.worst.accuracy|percent:0 }}</small></dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
+
+<div class="actions">
+  <a class="button" href="{% url 'lab' %}">Try it on an image</a>
+  <a class="button quiet" href="{% url 'shift' %}">See what shift does</a>
+</div>
+
+<section class="section">
+  <h2>Reproduce it</h2>
+  <p>Run these from the project folder, in order. Click a command to copy it.</p>
+  <ol class="steps panel">
+    {% for step in steps %}
+    <li class="{% if step.done %}done{% endif %}">
+      <span>{{ step.title }}</span>
+      <button class="command" type="button">{{ step.command }}</button>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
+
+<!-- prettier-ignore -->
+{% block scripts %}{% if results %}<script type="module" src="{% static 'js/dial.js' %}"></script>{% endif %}{% endblock %}
